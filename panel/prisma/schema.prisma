@@ -1,0 +1,149 @@
+// Para desplegar con Postgres: cambia provider a "postgresql" y DATABASE_URL.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Business {
+  id           String        @id @default(cuid())
+  name         String
+  color        String        @default("#1f6f43")
+  description  String?
+  createdAt    DateTime      @default(now())
+  contactLists ContactList[]
+  contacts     Contact[]
+  invoices     Invoice[]
+  tasks        Task[]
+  kpis         Kpi[]
+  leads        Lead[]
+}
+
+// Cada base de datos / CRM que Raquel importa (un Excel, un CSV, un PDF...)
+model ContactList {
+  id         String    @id @default(cuid())
+  name       String
+  source     String?
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  contacts   Contact[]
+  createdAt  DateTime  @default(now())
+}
+
+model Contact {
+  id         String       @id @default(cuid())
+  name       String
+  email      String?
+  phone      String?
+  company    String?
+  // nuevo | contactado | propuesta | cliente | perdido
+  status     String       @default("nuevo")
+  notes      String?
+  // Columnas del archivo original que no se mapearon (JSON)
+  extra      String?
+  listId     String?
+  list       ContactList? @relation(fields: [listId], references: [id], onDelete: Cascade)
+  businessId String?
+  business   Business?    @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  lead       Lead?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([businessId])
+  @@index([listId])
+}
+
+model Invoice {
+  id         String    @id @default(cuid())
+  // gasto | ingreso
+  type       String
+  // procesando | pendiente | revisada
+  status     String    @default("pendiente")
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  date       DateTime?
+  number     String?
+  partyName  String?
+  partyNif   String?
+  concept    String?
+  category   String?
+  base       Float     @default(0)
+  ivaRate    Float     @default(21)
+  ivaAmount  Float     @default(0)
+  irpfRate   Float     @default(0)
+  irpfAmount Float     @default(0)
+  total      Float     @default(0)
+  filePath   String?
+  fileName   String?
+  mimeType   String?
+  aiError    String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([date])
+  @@index([businessId])
+}
+
+model Task {
+  id         String    @id @default(cuid())
+  title      String
+  // alta | media | baja
+  priority   String    @default("media")
+  done       Boolean   @default(false)
+  dueDate    DateTime?
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+}
+
+model Kpi {
+  id         String   @id @default(cuid())
+  name       String
+  target     Float
+  current    Float    @default(0)
+  unit       String   @default("")
+  // YYYY-MM
+  period     String
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+// Solicitudes que llegan desde el formulario de la web (raquelrodriguez.es)
+model Lead {
+  id          String    @id @default(cuid())
+  name        String
+  phone       String
+  email       String?
+  // constructor | promotor | reformista | otro
+  profile     String?
+  // Lo que escribe en "Viviendas o proyecto"
+  project     String?
+  message     String?
+  source      String    @default("raquelrodriguez.es")
+  page        String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  // nuevo | contactado | reunion | propuesta | ganado | descartado
+  status      String    @default("nuevo")
+  notes       String?
+  // Prueba del consentimiento (RGPD): cuándo y con qué texto aceptó
+  consentAt   DateTime
+  consentText String
+  ipHash      String?
+  userAgent   String?
+  seenAt      DateTime?
+  contactId   String?   @unique
+  contact     Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  businessId  String?
+  business    Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
