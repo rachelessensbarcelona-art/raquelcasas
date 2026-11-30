@@ -1,0 +1,13 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+# Panel: base de datos y archivos subidos (facturas) nunca van al repositorio
+panel/prisma/*.db
+panel/prisma/*.db.*
+panel/storage/uploads/*
+!panel/storage/uploads/.gitkeep
+.claude/
