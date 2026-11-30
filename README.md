@@ -1,32 +1,29 @@
-# Raquel Rodríguez · Viviendas sostenibles
+# Raquel Rodríguez — web
 
-Dos proyectos en un mismo repositorio:
+Landing de una sola página en Next.js (App Router, TypeScript), sin Tailwind ni librerías de UI.
 
-| Carpeta | Qué es | Dominio |
-|---|---|---|
-| [`web/`](web) | Web pública para constructores, promotores y reformistas (Next.js) | `raquelrodriguez.es` |
-| [`panel/`](panel) | Panel interno de Raquel: leads de la web, CRM, empresas, facturas, tareas y paquete para la gestoría (Next.js + Prisma) | `app.raquelrodriguez.es` |
-
-## Cómo se conectan
-
-El formulario de contacto de la web envía cada solicitud a `https://app.raquelrodriguez.es/api/leads`.
-En el panel aparece en **Leads web** con una tarea para llamar al día siguiente.
-La ruta `/api/leads` es la única pública del panel: solo acepta envíos desde `raquelrodriguez.es`,
-filtra robots, limita los envíos por IP y guarda la prueba del consentimiento.
-
-## Puesta en marcha
+## Arrancar en local
 
 ```bash
-# Web
-cd web && npm install && npm run dev
-
-# Panel
-cd panel && npm install && cp .env.example .env   # rellena los valores
-npx prisma db push && npm run dev
+npm install
+npm run dev
 ```
 
-Más detalles del panel (variables, despliegue con disco persistente) en [`panel/README.md`](panel/README.md).
+Abre http://localhost:3000. Para probar la versión de producción: `npm run build` y `npm run start`.
 
-## Lo que nunca se sube
+## Estructura
 
-Contraseñas, claves (`.env`), la base de datos del panel y las facturas subidas. Están en `.gitignore`.
+- `app/layout.tsx`: idioma, metadatos, viewport y tipografías (Stack Sans Headline y Google Sans Flex, desde Google Fonts).
+- `app/globals.css`: todos los estilos.
+- `app/page.tsx`: compone los bloques.
+- `components/`: `Nav`, `Hero`, `Experiencia`, `Ventajas`, `Contacto`, `Pie` e `Interacciones` (única pieza de cliente: aparición, vídeos, menú, cinta, cifras y formulario).
+- `public/assets/`: imágenes y vídeos.
+
+El formulario es un borrador: todavía no envía. Falta conectar el WhatsApp o el correo de Raquel.
+
+## Desplegar en Vercel
+
+1. Sube esta carpeta a un repositorio de GitHub.
+2. En vercel.com, **Add New → Project**, elige el repositorio y pulsa **Deploy** (Vercel detecta Next.js; no hay variables de entorno).
+
+O desde la terminal: `npx vercel` para una vista previa y `npx vercel --prod` para producción.
