@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colores de la web raquelrodriguez.es: bronce sobre fondo claro y negro cálido */
+  --color-brand-50: #faf6f0;
+  --color-brand-100: #f2e8da;
+  --color-brand-200: #e4d1b5;
+  --color-brand-300: #d4b68d;
+  --color-brand-400: #c9a476;
+  --color-brand-500: #b08a5c;
+  --color-brand-600: #9a7448;
+  --color-brand-700: #7d5d38;
+  --color-brand-800: #604629;
+  --color-brand-900: #45321d;
+  --color-canvas: #f7f7f7;
+  --color-ink: #131515;
+  --color-muted: #5f6363;
+  --color-line: #e7e5e1;
+  --font-sans: var(--font-texto), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-titular: var(--font-titular-web), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --radius-card: 1.75rem;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* Titulares con la letra de la web */
+h1, h2, .font-titular {
+  font-family: var(--font-titular);
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+/* Componentes reutilizables */
+@utility card {
+    @apply rounded-card bg-white p-5 shadow-[0_8px_20px_rgba(5,8,12,0.05)];
+  }
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+@utility btn-primary {
+    @apply btn bg-ink text-white hover:bg-brand-700;
+  }
+@utility btn-secondary {
+    @apply btn border border-line bg-white text-ink hover:bg-canvas;
+  }
+@utility btn-ghost {
+    @apply btn text-muted hover:bg-canvas hover:text-ink;
+  }
+@utility btn-danger {
+    @apply btn text-rose-600 hover:bg-rose-50;
+  }
+@utility input {
+    @apply w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  }
+@utility label {
+    @apply mb-1 block text-xs font-semibold text-muted;
+  }
+@utility chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+@utility icon-btn {
+    @apply inline-flex size-9 items-center justify-center rounded-full border border-line bg-white text-muted transition hover:text-ink;
+  }
+@utility table-head {
+    @apply text-left text-xs font-medium text-muted;
+  }
